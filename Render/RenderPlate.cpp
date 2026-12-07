@@ -166,7 +166,7 @@ unsigned char RenderPlate::RenderHangingWeb_to_img(s_HexPlate* hi_plt, s_HexPlat
 		if(lo_hex==NULL)
 			return ECODE_ABORT;
 		float intensity = hi_hex->w[i_lo];
-		const float intensity_scale = 10.f;
+		const float intensity_scale = 1.f;
 		intensity *= intensity_scale;
 		s_rgb lo_hex_col = imgMath::mulIntensity(m_hanging_col, intensity);
 		s_rtHex* low_hex_copy = new s_rtHex(*(s_rtHex*)lo_hex);

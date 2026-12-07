@@ -1,6 +1,6 @@
 #pragma once
-#ifndef TESTLUNA_C_H
-#define TESTLUNA_C_H
+#ifndef TESTLUNA_H
+#define TESTLUNA_H
 
 #ifndef CTARGAIMAGE_H
 #include "../FileIO/CTargaImage.h"
@@ -23,11 +23,14 @@ public:
 
 	unsigned char init(
 		s_Eye* seye,
-		CTargaImage* tgaImgOut
+		CTargaImage* tgaImgOut,
+		int luna_i = 0
 	);
 	void release();
+	unsigned char runWrite();
 
 private:
+	int m_luna_i;
 	s_Eye* m_seye;/*not owned*/
 	s_EyeCore* m_selCore;/*not owned*/
 	s_rtHexPlate* m_selTwistedPlate;/*not owned*/
@@ -36,7 +39,12 @@ private:
 	RenderPlate* m_renderPlateLo;/*owned*/
 	RenderPlate* m_renderPlate;/*owned*/
 	int m_test_hex_i[3] = {0, 4, 8};
+
+	Img** m_imgslunaPrints;/*owned*/
+	Img** m_imgslunaPlates;/*owned*/
 	
+	unsigned char fixRGBColors();
+	unsigned char fixLunaLocs(Img* baseImg);
 	unsigned char genLunaPrints(Img* lunaPrints[]);/*6 prints*/
 	unsigned char genLunaPrint(Img* lunaPrint, int lunaPrint_i);
 	unsigned char genLunaPlates(Img* lunaPlates[]);/*6 plates*/

@@ -73,6 +73,7 @@ unsigned char TestEyeRoot::genHexedImg(Img* hexed_img) {
 		currgb = imgMath::mulIntensity(currgb, 0.8f);
 		imgMath::RGBToFloats(currgb, hex->rgb);
 	}
+	
 	m_renderPlateHi->RenderHexPlate(m_seye->rootPlate, center, hexed_img);
 
 	return ECODE_OK;

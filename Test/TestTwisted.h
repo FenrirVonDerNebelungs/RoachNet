@@ -13,7 +13,7 @@
 #include "../Render/RenderPlate.h"
 #endif
 
-const int g_numTwistedRot = 6;
+const int g_numTwistedRot = 7;
 const int g_numTwistedShadows = 9;
 
 class TestTwisted : public Base{
@@ -24,7 +24,7 @@ public:
 	unsigned char init(
 		s_Eye* seye,
 		CTargaImage* tgaImgOut,
-		int twisted_rot_i = 0
+		int twisted_rot_i = 4
 	);
 	void release();
 

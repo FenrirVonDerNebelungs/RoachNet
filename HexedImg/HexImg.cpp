@@ -35,7 +35,7 @@ unsigned char HexImg::init(Img* img,
 		return ECODE_ABORT;
 	float img_span_margin = (img_width - m_maxWidth)/2.f;
 	float img_height_margin = (img_height - m_maxHeight)/2.f;
-	if (img_span_margin <= 0.f || img_height_margin <= 0.f)
+	if (img_span_margin < 0.f || img_height_margin < 0.f)
 		return ECODE_FAIL;
 	m_corner_margin.x0 = img_span_margin;
 	m_corner_margin.x1 = img_height_margin;

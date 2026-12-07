@@ -1,6 +1,6 @@
 #include "Luna.h"
 
-Luna::Luna():m_exHex(NULL){ ; }
+Luna::Luna():m_hexStack(NULL), m_exHex(NULL){ ; }
 Luna::~Luna() { ; }
 
 unsigned char Luna::init(HexStack* hexStack, ExHex* exHex) {
@@ -70,7 +70,8 @@ unsigned char Luna::spawnPlate(/*const*/s_HexPlate* basePlate, int lunRot, s_Hex
 			lunPlate_hex->N++;
 		}
 	}
-
+	lunPlate->width = m_exHex->getWidth();
+	lunPlate->height = m_exHex->getHeight();
 	return ECODE_OK;
 }
 void Luna::despawnPlate(s_HexPlate* lunPlate) {

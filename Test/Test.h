@@ -15,6 +15,9 @@
 #ifndef TESTTWISTED_H
 #include "TestTwisted.h"
 #endif
+#ifndef TESTLUNA_H
+#include "TestLuna.h"
+#endif
 #ifndef EYE_H
 #include "../Eye/Eye.h"
 #endif
@@ -57,6 +60,7 @@ private:
 	TestHexImg* m_testHexImg;
 	TestEyeRoot* m_testEyeRoot;
 	TestTwisted* m_testTwisted;
+	TestLuna* m_testLuna;
 	
 
 	unsigned char readInSourceImg();

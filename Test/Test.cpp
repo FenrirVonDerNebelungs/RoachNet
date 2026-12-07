@@ -48,6 +48,7 @@ unsigned char Test::init(
 	m_testHexImg = new TestHexImg();
 	m_testEyeRoot = new TestEyeRoot();
 	m_testTwisted = new TestTwisted();
+	m_testLuna = new TestLuna();
 
 	return 0;
 }
@@ -64,9 +65,13 @@ unsigned char Test::runWrite() {
 	//m_testEyeRoot->runWrite();
 	//m_testEyeRoot->release();
 
-	m_testTwisted->init(m_seye, m_tgaImgOut,1);
-	m_testTwisted->runWrite();
-	m_testTwisted->release();
+	//m_testTwisted->init(m_seye, m_tgaImgOut,1);
+	//m_testTwisted->runWrite();
+	//m_testTwisted->release();
+
+	m_testLuna->init(m_seye, m_tgaImgOut);
+	m_testLuna->runWrite();
+	m_testLuna->release();
 
 	clearSource();
 	return ECODE_OK;

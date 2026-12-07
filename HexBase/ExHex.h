@@ -29,6 +29,8 @@ public:
 	inline long getBaseSize() { return (m_Width > m_Height) ? m_Width : m_Height; }
 	inline float getBaseSize_in_R() { return m_baseDim_in_R; }
 	inline float getBottomR() { return m_stack->getBottomR(); }
+	inline long getWidth() { return m_Width; }
+	inline long getHeight() { return m_Height; }
 
 protected:
 	HexStack* m_stack;
