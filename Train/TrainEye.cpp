@@ -36,23 +36,25 @@ TrainEye::~TrainEye() {
 }
 
 unsigned char TrainEye::init(
+	Img* eyeBaseImg,
 	int N_imgs,
 	int imgDim,
-	int numLunaXs,
 	float sigToBackgroundRatio,
 	float slideSigma /*in R hex dist*/,
 	int numRotSmears,
-	int numTotSmears,
+	int numSlideSmears,
 	float sigSmearDR,
 	float sigSmearDAng,
+	float imgRHex,
 	float RHex,
 	float twisted_root_radius,
-	float sigma_hexImg,
-	int numCurvePatterns
+	float sigma_hexImg
 ) {
+	if (eyeBaseImg == NULL)
+		return ECODE_ABORT;
+	m_eyeBaseImg = eyeBaseImg;
 	m_N_imgs = N_imgs;
-	m_imgDim = imgDim;
-	m_numLunaXs = numLunaXs;
+	m_imgDim = (eyeBaseImg->getHeight() > eyeBaseImg->getWidth()) ? eyeBaseImg->getHeight() : eyeBaseImg->getWidth();
 	m_sigToBackgroundRatio = sigToBackgroundRatio;
 	m_tgaImg = new CTargaImage;
 	m_tgaImg->Init();
@@ -62,18 +64,15 @@ unsigned char TrainEye::init(
 	m_parseTxt_Sig->init();
 	m_parseTxt_Bak = new ParseTxt;
 	m_parseTxt_Bak->init();
-	m_N_imgs = numCurvePatterns;
 	m_Imgs = new Img * [m_N_imgs];
 	for (int i = 0; i < m_N_imgs; i++) {
 		m_Imgs[i] = new Img;
 	}
 
-	m_eyeBaseImg = new Img;
 	m_hexImg = new HexImg;
 	m_Eye = new Eye;
 
-	m_eyeBaseImg->init(imgDim, imgDim, g_colorMode);
-	m_hexImg->init(m_eyeBaseImg, RHex);
+	m_hexImg->init(m_eyeBaseImg, imgRHex);
 	m_eyeBaseConvolHexMaskVars = m_hexImg->getMask();
 	m_Eye->init(m_hexImg, RHex, twisted_root_radius, sigma_hexImg, 1, 1, g_numStackLevels);
 
@@ -88,22 +87,35 @@ unsigned char TrainEye::init(
 	m_numLunaXs = m_Eye->getNLinkedBaseOs();
 	m_sigToBackgroundRatio = sigToBackgroundRatio;
 	m_slideSigma = slideSigma * RHex;
-	m_numSlideSmears = m_numSlideSmears;
-	m_numRotSmears = m_numRotSmears;
+	m_numSlideSmears = numSlideSmears;
+	m_numRotSmears = numRotSmears;
 	m_numTotSmears = m_numSlideSmears * m_numRotSmears;
-	int imgHalfDim = imgDim / 2;
-	n_gaussianInt::init(m_gaussDxyBak, m_slideSigma, (float)(imgHalfDim-1.f), g_numGaussN);
+	int imgQuaterDim = imgDim / 4;
+	n_gaussianInt::init(m_gaussDxyBak, m_slideSigma, (float)(imgQuaterDim-1.f), g_numGaussNLarge);
 	m_sigSmearDR = sigSmearDR * RHex;
 	m_sigSmearDAng = sigSmearDAng;
 	float aprox_numSigSmears = sigToBackgroundRatio * (float)m_numTotSmears;
 	m_numTotSigSmears = (int)ceilf(aprox_numSigSmears);
-	n_gaussianInt::init(m_gaussDxySig, m_sigSmearDR, (float)(imgHalfDim - 1.f), g_numGaussN);
+	float sig_gauss_halfwidth = 3.f * m_sigSmearDR;
+	if (sig_gauss_halfwidth > (float)(imgQuaterDim - 1.f))
+		return ECODE_ABORT;
+	n_gaussianInt::init(m_gaussDxySig, m_sigSmearDR, sig_gauss_halfwidth, g_numGaussN);
 	n_gaussianInt::init(m_gaussDAngSig, m_sigSmearDAng, 0.f, g_numGaussN);
 	m_numSigOut = (m_numTotSigSmears * m_N_imgs) * (m_N_imgs - 1);
 	m_numBakOut = (m_numTotSmears * m_N_imgs) * m_N_imgs;
+
+	Math::GaussianNumInt(m_gaussDxyBak);
+	Math::GaussianNumInt(m_gaussDxySig);
+	Math::GaussianNumInt(m_gaussDAngSig);
+
 	return genKeyOutFile();
 }
 void TrainEye::release() {
+	n_gaussianInt::release(m_gaussDAngSig);
+	n_gaussianInt::release(m_gaussDxySig);
+
+	n_gaussianInt::release(m_gaussDxyBak);
+
 	if (m_Eye != NULL) {
 		m_Eye->despawn(m_seye);
 	}
@@ -128,11 +140,7 @@ void TrainEye::release() {
 		delete m_hexImg;
 		m_hexImg = NULL;
 	}
-	if (m_eyeBaseImg != NULL) {
-		m_eyeBaseImg->release();
-		delete m_eyeBaseImg;
-		m_eyeBaseImg = NULL;
-	}
+	m_eyeBaseImg = NULL;
 	if (m_Imgs != NULL) {
 		for (int i = 0; i < m_N_imgs; i++) {
 			if (m_Imgs[i] != NULL) {
@@ -211,11 +219,14 @@ unsigned char TrainEye::readInSourceImgs() {
 		long color_mode = (long)m_tgaImg->GetColorMode();
 		if(Err(m_Imgs[i]->init(imgData, img_width, img_height, color_mode)))
 			return ECODE_FAIL;
+		m_tgaImg->Close();
 	}
 	return ECODE_OK;
 }
 unsigned char TrainEye::runStamp(int stamp_num) {
-	int totalBakLines = (m_N_imgs - 1) * m_numTotSmears;
+	if (m_N_imgs < 2)
+		return ECODE_ABORT;
+	int totalBakLines = (m_N_imgs) * m_numTotSmears;
 	int totalSigLines = (m_N_imgs - 1) * m_numTotSigSmears;
 	s_datLine** p_sigOut = new s_datLine * [totalSigLines];
 	s_datLine** p_bakOut = new s_datLine * [totalBakLines];
@@ -242,10 +253,12 @@ unsigned char TrainEye::runStamp(int stamp_num) {
 	for (int i = 0; i < totalSigLines; i++) {
 		if (p_sigOut[i] != NULL)
 			delete p_sigOut[i];
+		p_sigOut[i] = NULL;
 	}
 	for (int i = 0; i < totalBakLines; i++) {
 		if (p_bakOut[i] != NULL)
 			delete p_bakOut[i];
+		p_bakOut[i] = NULL;
 	}
 	delete[] p_bakOut;
 	delete[] p_sigOut;
@@ -263,6 +276,7 @@ unsigned char TrainEye::getXsForStamp(int stamp_num, s_datLine* sigOut[], s_datL
 				return ECODE_FAIL;
 			for (int sig_i = 0; sig_i < m_numTotSigSmears; sig_i++) {
 				genLunaOut(sigImgs[sig_i], sigOut[numSigOut]);
+				numSigOut++;
 			}
 		}
 		/* (numTotSmears * N_imgs) * (N_imgs)  */
@@ -270,9 +284,14 @@ unsigned char TrainEye::getXsForStamp(int stamp_num, s_datLine* sigOut[], s_datL
 			return ECODE_FAIL;
 		for (int bak_i = 0; bak_i < m_numTotSmears; bak_i++) {
 			genLunaOut(bakImgs[bak_i], bakOut[numBakOut]);
+			numBakOut++;
 		}
 		
 	}
+	releaseImgs(sigImgs, m_numTotSigSmears);
+	releaseImgs(bakImgs, m_numTotSmears);
+	delete[] sigImgs;
+	delete[] bakImgs;
 	return ECODE_OK;
 }
 unsigned char TrainEye::genSigSeq(const Img* sigImg, const int N, Img imgs[]) {
@@ -313,6 +332,11 @@ unsigned char TrainEye::genBakSeq(const Img* bakImg, const int N, Img imgs[]) {
 	delete[] offsets;
 	return ECODE_OK;
 }
+void TrainEye::releaseImgs(Img imgs[], const int N) {
+	for (int i = 0; i < N; i++) {
+		imgs[i].release();
+	}
+}
 unsigned char TrainEye::genLunaOut(const Img& img, s_datLine* Xs) {
 	n_HexImg::update(m_imgHexedPlate, &img, m_eyeBaseConvolHexMaskVars);
 	n_Eye::run(m_seye);
@@ -326,6 +350,7 @@ unsigned char TrainEye::genLunaOut(const Img& img, s_datLine* Xs) {
 	for (int i = 0; i < len_os; i++) {
 		Xs->v[i] = os[i].w;
 	}
+	delete[] os;
 	Xs->n = len_os;
 	return ECODE_OK;
 }

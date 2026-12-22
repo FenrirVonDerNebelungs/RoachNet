@@ -5,7 +5,7 @@
 #ifndef RENDERBASE_H
 #include "RenderBase.h"
 #endif
-const std::string g_baseDir = "Dat/";
+const std::string g_baseDir = "Dat/Sig";
 
 class RenderPlate : public RenderBase {
 public:

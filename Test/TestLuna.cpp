@@ -1,6 +1,6 @@
 #include "TestLuna.h"
 
-TestLuna::TestLuna() : m_luna_i(0), m_imgslunaPrints(NULL), m_imgslunaPlates(NULL) {
+TestLuna::TestLuna() : m_luna_i(0), m_imgslunaPrints(NULL), m_imgslunaPlates(NULL), m_imgLunaPlateDummy(NULL) {
 	m_seye = NULL;
 	m_selCore = NULL;
 	m_selTwistedPlate = NULL;
@@ -24,11 +24,12 @@ unsigned char TestLuna::init(s_Eye* seye, CTargaImage* tgaImgOut, int luna_i) {
 	s_rgb grid_col = { 0xff, 0x00, 0x00 };
 	m_renderPlateLo->setGridCol(grid_col);
 	m_renderPlateLo->setGridOverlay(true);
+	s_rgb hanging_col = { 0x00, 0xff, 0x00 };
+	m_renderPlateLo->setHangingCol(hanging_col);
 
 	s_HexPlate* selLunaPlate = (m_lunaPlates->get(m_luna_i));
 	m_renderPlate->init(selLunaPlate->Rhex, false);/*luna hexes do not have dv*/
-	s_rgb hanging_col = { 0x00, 0xff, 0x00 };
-	m_renderPlate->setHangingCol(hanging_col);
+	m_renderPlate->setGridOverlay(false);
 
 	m_imgslunaPrints = new Img * [6];
 	m_imgslunaPlates = new Img * [6];	
@@ -36,9 +37,15 @@ unsigned char TestLuna::init(s_Eye* seye, CTargaImage* tgaImgOut, int luna_i) {
 		m_imgslunaPrints[i] = new Img;
 		m_imgslunaPlates[i] = new Img;
 	}
+	m_imgLunaPlateDummy = new Img;
 	return ECODE_OK;
 }
 void TestLuna::release() {
+	if (m_imgLunaPlateDummy != NULL) {
+		m_imgLunaPlateDummy->release();
+		delete m_imgLunaPlateDummy;
+		m_imgLunaPlateDummy = NULL;
+	}
 	if (m_imgslunaPlates != NULL) {
 		for (int i = 0; i < 6; i++) {
 			if (m_imgslunaPlates[i] != NULL) {
@@ -81,11 +88,18 @@ void TestLuna::release() {
 unsigned char TestLuna::runWrite() {
 	if (Err(fixRGBColors()))
 		return ECODE_FAIL;
-	float test = m_lunaPlates->get(0)->get(0)->rgb[1];
+	s_HexPlate* testLunaPlate = m_lunaPlates->get(0);
+	s_Hex* debug0_test_hex = testLunaPlate->get(0);
 	if (Err(genLunaPrints(m_imgslunaPrints)))
 		return ECODE_FAIL;
-	if (Err(fixLunaLocs(m_imgslunaPrints[0])))
+	s_HexPlate* alunaPlate = m_lunaPlates->get(0);
+	/*debug*/
+	s_Hex* debug_test_hex = alunaPlate->get(0);
+	if(Err(m_imgLunaPlateDummy->init(alunaPlate->width, alunaPlate->height)))
 		return ECODE_FAIL;
+	if (Err(fixLunaLocs(m_imgLunaPlateDummy)))
+		return ECODE_FAIL;
+	
 	if (Err(genLunaPlates(m_imgslunaPlates)))
 		return ECODE_FAIL;
 	if (Err(writeImages(m_imgslunaPrints, m_imgslunaPlates)))
@@ -171,7 +185,7 @@ unsigned char TestLuna::genLunaPrint(Img* lunaPrint, int lunaPrint_i) {
 	img_offset.x1 = Math::ftol(half_h);
 	for (int i = 0; i < g_numTestHex; i++) {
 		long test_hex_i = m_test_hex_i[i];
-		m_renderPlate->renderHangingWeb(selLunaPlate, m_selTwistedPlate, test_hex_i, lunaPrint, img_offset);
+		m_renderPlateLo->renderHangingWeb(selLunaPlate, m_selTwistedPlate, test_hex_i, lunaPrint, img_offset);
 	}
 	return ECODE_OK;
 }
@@ -179,6 +193,8 @@ unsigned char TestLuna::genLunaPlates(Img* lunaPlates[]) {
 	for (int i = 0; i < 6; i++) {
 		Img* cur_img = lunaPlates[i];
 		s_HexPlate* selLunaPlate = (m_lunaPlates->get(i));
+		/*debug*/
+		s_Hex* test_hex = selLunaPlate->get(0);
 		m_renderPlate->spawnHexPlateImg(selLunaPlate, cur_img);
 	}
 	return ECODE_OK;

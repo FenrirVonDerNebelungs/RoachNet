@@ -38,10 +38,11 @@ private:
 	CTargaImage* m_tgaImgOut;/*not owned*/
 	RenderPlate* m_renderPlateLo;/*owned*/
 	RenderPlate* m_renderPlate;/*owned*/
-	int m_test_hex_i[3] = {0, 4, 8};
+	int m_test_hex_i[3] = {0, 2, 17};
 
 	Img** m_imgslunaPrints;/*owned*/
 	Img** m_imgslunaPlates;/*owned*/
+	Img* m_imgLunaPlateDummy;/*owned*/
 	
 	unsigned char fixRGBColors();
 	unsigned char fixLunaLocs(Img* baseImg);

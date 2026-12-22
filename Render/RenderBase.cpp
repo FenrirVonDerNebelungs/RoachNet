@@ -158,6 +158,9 @@ unsigned char RenderBase::RenderHex(s_Hex* hex, s_2pt_i& center, Img* iimg, bool
 		for (int i_col = 0; i_col < 3; i_col++)
 			scaled_rgb[i_col] = hex->rgb[i_col];
 	imgMath::FloatsToRGB(scaled_rgb, plate_col);
+	if (plate_col.b > plate_col.g && plate_col.b > plate_col.r) {
+		int debug = 1;
+	}
 	s_2pt_i ij = { hex->i + center.x0, hex->j + center.x1 };
 	if (m_flag_dv_loc) {
 		s_2pt pixLoc = n_HexBase::Loc((s_rtHex*)hex, m_U, RS); //hexU is twisted

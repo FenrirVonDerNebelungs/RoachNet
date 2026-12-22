@@ -121,7 +121,7 @@ namespace Math {
 		float prev_gauss = gauss;
 		I[0] = 0.f;
 		x[0] = X;
-		for (int i = 1; i < max_cnt; i++) {
+		for (int i = 1; i < N; i++) {
 			X += dX;
 			x[i] = X;
 			gauss = Gaussian(X, norm_const, 0.f);
@@ -179,6 +179,7 @@ namespace Math {
 			if (fixedGaussInt >= integratedProb) {
 				/*value loc match*/
 				retPt = gI.X[i_int];
+				break;
 			}
 		}
 		return signpos ? retPt : -retPt;

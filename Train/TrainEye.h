@@ -18,12 +18,15 @@
 
 const int g_numStackLevels = 3;
 const int g_numGaussN = 100;
+const int g_numGaussNLarge = 300;
 const int g_fnameNumberLen = 5;
 const int g_numStampsIn = 10;/*needs to be reset*/
 
 const long g_colorMode = 3L;
 
-const std::string g_baseDir = "../Dat";
+#ifndef RENDERPLATE_H
+const std::string g_baseDir = "Dat/Sig";
+#endif
 //const std::string g_keyFile = "keys";
 //const std::string g_masterFile = "masterKey";
 const std::string g_keySuffix = ".txt";
@@ -40,23 +43,27 @@ public:
 	TrainEye();
 	~TrainEye();
 	unsigned char init(
+		Img* eyeBaseImg,
 		int N_imgs,
 		int imgDim,
-		int numLunaXs,
 		float sigToBackgroundRatio,
 		float slideSigma /*in R hex dist*/,
 		int numRotSmears,
-		int numTotSmears,
-		float sigSmearDR,
-		float sigSmearAng,
+		int numSlideSmears,
+		float sigSmearDR,/*in high R hex dist*/
+		float sigSmearDAng,
+		float imgRHex,
 		float RHex,
 		float twisted_root_radius,
-		float sigma_hexImg,
-		int numCurvePatterns /*same as N_imgs or number of stamps to train on */
+		float sigma_hexImg
 		);
 	void release();
 	unsigned char run();
 protected:
+	/*not owned*/
+	Img* m_eyeBaseImg;
+
+	/*owned*/
 	CTargaImage* m_tgaImg;
 	ParseTxt* m_parseTxt_Key;
 	ParseTxt* m_parseTxt_Sig;
@@ -64,7 +71,7 @@ protected:
 	Img** m_Imgs;
 	int m_N_imgs;
 
-	Img* m_eyeBaseImg;
+
 	HexImg* m_hexImg;
 	Eye* m_Eye;
 
@@ -100,6 +107,7 @@ protected:
 
 	unsigned char genSigSeq(const Img* sigImg, const int N, Img imgs[]);
 	unsigned char genBakSeq(const Img* bakImg, const int N, Img imgs[]);
+	void releaseImgs(Img imgs[], const int N);
 	
 	unsigned char genLunaOut(const Img& img, s_datLine* Xs);
 

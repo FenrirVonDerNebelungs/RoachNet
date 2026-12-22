@@ -18,12 +18,15 @@
 #ifndef TESTLUNA_H
 #include "TestLuna.h"
 #endif
-#ifndef EYE_H
-#include "../Eye/Eye.h"
+//#ifndef EYE_H
+//#include "../Eye/Eye.h"
+//#endif
+#ifndef TESTTRAIN_H
+#include "TestTrain.h"
 #endif
 
-const int g_numStackLevels = 3;
-const long g_colorMode = 3L;
+//const int g_numStackLevels = 3;
+//const long g_colorMode = 3L;
 
 class Test : public Base {
 public:
@@ -31,8 +34,8 @@ public:
 	~Test();
 
 	unsigned char init(
-		float m_imgRHex = 9.f,
-		float RHex=27.f,
+		float m_imgRHex = 2.f, //9
+		float RHex=4.f, //27
 		float twisted_root_radius=3.f,
 		float sigma_hexImg=1.f
 	);
@@ -61,7 +64,7 @@ private:
 	TestEyeRoot* m_testEyeRoot;
 	TestTwisted* m_testTwisted;
 	TestLuna* m_testLuna;
-	
+	TestTrain* m_testTrain;
 
 	unsigned char readInSourceImg();
 	void clearSource();

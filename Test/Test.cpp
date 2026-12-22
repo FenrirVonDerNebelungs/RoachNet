@@ -14,7 +14,9 @@ Test::Test() :
 	m_seye(NULL),
 	m_testHexImg(NULL),
 	m_testEyeRoot(NULL),
-	m_testTwisted(NULL)
+	m_testTwisted(NULL),
+	m_testLuna(NULL),
+	m_testTrain(NULL)
 {
 	n_ConvolHex::clear(m_eyeBaseConvolHexMaskVars);
 }
@@ -49,6 +51,7 @@ unsigned char Test::init(
 	m_testEyeRoot = new TestEyeRoot();
 	m_testTwisted = new TestTwisted();
 	m_testLuna = new TestLuna();
+	m_testTrain = new TestTrain();
 
 	return 0;
 }
@@ -69,14 +72,32 @@ unsigned char Test::runWrite() {
 	//m_testTwisted->runWrite();
 	//m_testTwisted->release();
 
-	m_testLuna->init(m_seye, m_tgaImgOut);
-	m_testLuna->runWrite();
-	m_testLuna->release();
+	//m_testLuna->init(m_seye, m_tgaImgOut);
+	//m_testLuna->runWrite();
+	//m_testLuna->release();
+	m_testTrain->init(m_hexImg, m_Eye, m_seye, m_tgaImgOut);
+	m_testTrain->runWrite();
+	m_testTrain->release();
 
 	clearSource();
 	return ECODE_OK;
 }
 void Test::release() {
+	if (m_testTrain != NULL) {
+		m_testTrain->release();
+		delete m_testTrain;
+		m_testTrain = NULL;
+	}
+	/*if (m_testLuna != NULL) {
+		m_testLuna->release();
+		delete m_testLuna;
+		m_testLuna = NULL;
+	}
+	if (m_testTwisted != NULL) {
+		m_testTwisted->release();
+		delete m_testTwisted;
+		m_testTwisted = NULL;
+	}*/
 	if (m_testHexImg != NULL) {
 		m_testHexImg->release();
 		delete m_testHexImg;

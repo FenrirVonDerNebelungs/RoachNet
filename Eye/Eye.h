@@ -47,6 +47,8 @@ public:
 	inline int getNLinkedBaseOs() { return m_eyeNets->getNLinkedBaseOs(); }
 	inline int getNSingleNodeBaseOs() { return m_eyeNets->getNSingleNodeBaseOs(); }
 	inline long getRootCenterIndex() { return m_hexRect->getCenterIndex(); }
+
+	inline float getR() { return m_R_base; }
 protected:
 	/*not owned*/
 	HexImg* m_hexImg;

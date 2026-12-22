@@ -1,5 +1,8 @@
-#ifndef TEST_H
-#include "Test/Test.h"
+//#ifndef TEST_H
+//#include "Test/Test.h"
+//#endif
+#ifndef TRAIN_H
+#include "Train/Train.h"
 #endif
 // RoachNet.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
@@ -9,10 +12,14 @@
 //void writeTGA(CTargaImage& tga_IO, std::string& f1, Img* img_);
 int main()
 {
-	Test test;
-    test.init();
-    test.runWrite();
-    test.release();
+	//Test test;
+    //test.init();
+    //test.runWrite();
+    //test.release();
+	Train train;
+    train.init();
+    train.run();
+    train.release();
 	std::cout << "Hello World!\n";
     return 0;
 }
